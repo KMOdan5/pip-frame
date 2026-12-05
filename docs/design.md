@@ -116,8 +116,9 @@ VTuber・配信者のワイプを 1 つのフィルターで作れるように�
 - Clipboard Image Overlay の #71(透過背景の画像が見えにくい件)は、PiP Frame の実装で解決する
   (Clipboard Image のソースに PiP Frame を付けて背景を付ける)
 - PiP Frame と Clipboard Image Overlay は連携せず、それぞれ単体で動く。機能のすみ分けも考えない
+- 作者名・公開方法などは Clipboard Image Overlay と同じ方針で進める
 
 ## 10. 決まっていないこと
 
 - 色空間(sRGB)の扱い
-- 名前・表示名・作者名の設定(buildspec.json はまだテンプレートのまま)
+- buildspec.json の名前・表示名・作者名などの値(方針は決まっている。値はまだテンプレートのまま)
