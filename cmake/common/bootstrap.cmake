@@ -56,6 +56,40 @@ set(PLUGIN_AUTHOR ${_author})
 set(PLUGIN_WEBSITE ${_website})
 set(PLUGIN_EMAIL ${_email})
 set(PLUGIN_VERSION ${_version})
+
+# pip-frame: buildspec.json の beta が true なら、画面とログに出す版を「X.Y.Z-beta」にする。
+# version は数字だけ(X.Y.Z)のまま使う(Windows のファイル情報や macOS のインストーラーが数字だけを求めるため)。
+string(JSON _beta ERROR_VARIABLE _beta_error GET ${buildspec} beta)
+if(_beta_error)
+  set(_beta OFF)
+endif()
+if(_beta)
+  set(PLUGIN_DISPLAY_VERSION "${_version}-beta")
+else()
+  set(PLUGIN_DISPLAY_VERSION "${_version}")
+endif()
+unset(_beta)
+unset(_beta_error)
+
+# pip-frame: タグでビルドするとき(GitHub Actions)、タグと buildspec.json が食い違っていたら止める。
+# version や beta の直し忘れのまま配らないようにするため。
+if("$ENV{GITHUB_REF_TYPE}" STREQUAL "tag" AND NOT "$ENV{GITHUB_REF_NAME}" STREQUAL "${PLUGIN_DISPLAY_VERSION}")
+  message(
+    FATAL_ERROR
+    "Tag '$ENV{GITHUB_REF_NAME}' does not match buildspec.json (version + beta = '${PLUGIN_DISPLAY_VERSION}')"
+  )
+endif()
+
+# pip-frame: 配布版(タグのビルド)以外の GitHub Actions のビルドでは、画面とログに出す版の後ろに
+# 「+コミットのハッシュ」を付ける。アーティファクトから開発中のビルドを入れた人に問い合わせを受けたとき、配布版と見分けるため。
+# ハッシュはアーティファクトの名前と同じ値(PLUGIN_COMMIT_SHA の先頭 9 文字。.github/workflows/build-project.yaml で決める)。
+# タグとの照合は上で済ませているので、照合には影響しない。
+if(NOT "$ENV{GITHUB_REF_TYPE}" STREQUAL "tag" AND DEFINED ENV{PLUGIN_COMMIT_SHA})
+  string(SUBSTRING "$ENV{PLUGIN_COMMIT_SHA}" 0 9 _commit)
+  string(APPEND PLUGIN_DISPLAY_VERSION "+${_commit}")
+  unset(_commit)
+endif()
+
 set(MACOS_BUNDLEID ${_bundleId})
 
 string(REPLACE "." ";" _version_canonical "${_version}")

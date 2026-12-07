@@ -3,8 +3,8 @@ run-name: ${{ github.ref_name }} push run 🚀
 on:
   push:
     branches:
-      - master
       - main
+      - develop
       - 'release/**'
     tags:
       - '*'
@@ -13,7 +13,7 @@ permissions:
 jobs:
   check-format:
     name: Check Formatting 🔍
-    if: github.ref_name == 'master' || github.ref_name == 'main'
+    if: github.ref_name == 'main' || github.ref_name == 'develop'
     uses: ./.github/workflows/check-format.yaml
     permissions:
       contents: read
@@ -71,11 +71,11 @@ jobs:
           root_dir="$(pwd)"
           commit_hash="${GITHUB_SHA:0:9}"
 
+          # リリースに添付するファイルの種類。ここで移したファイルだけが、下の Create Release で添付される
+          # 対応 OS は Windows のみ(docs/design.md)。macOS・Linux はビルドもしないので並べない
+          # ソースは GitHub が「Source code」として自動で付けるので配布しない
           variants=(
             'windows-x64;zip|exe'
-            'macos-universal;tar.xz|pkg'
-            'ubuntu-24.04-x86_64;tar.xz|deb|ddeb'
-            'sources;tar.xz'
           )
 
           for variant_data in "${variants[@]}"; do
